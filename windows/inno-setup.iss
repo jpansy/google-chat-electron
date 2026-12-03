@@ -6,8 +6,8 @@
 #define AppId "{E458AEFA-2577-4543-8554-F6335BC2D994}"
 #define AppName "Google Chat Electron"
 #define AppVersion "{{appVersion}}"
-#define AppPublisher "alescdb"
-#define AppURL "https://github.com/alescdb/google-chat-electron"
+#define AppPublisher "jpansy"
+#define AppURL "https://github.com/jpansy/google-chat-electron"
 #define AppExeName "google-chat-electron.exe"
 #define OutputBaseFilename "google-chat-electron-setup-win-x64-{{appVersion}}"
 #define OutputDir "../dist/installers"
@@ -23,7 +23,7 @@ AppVerName={#AppName} {#AppVersion}
 AppPublisher={#AppPublisher}
 AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
-AppUpdatesURL={#AppURL}
+AppUpdatesURL={#AppURL}/releases/latest
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 DefaultDirName={autopf}\{#AppName}

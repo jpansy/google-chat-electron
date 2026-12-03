@@ -1,156 +1,111 @@
-# Note
+# Google Chat for Desktop
 
-Since all other development has been discontinued, I created my own build. Only the mac build is maintained and tested.
+An unofficial desktop app for [Google Chat](https://chat.google.com), built with [Electron](https://www.electronjs.org).
 
-### Installation notes for Mac
-* For **Apple Silicon** macs download the **google-chat-electron-*-darwin-arm64.zip** file. For **all other macs** download **google-chat-electron-*-darwin-x64.zip** from the [releases folder](https://github.com/jpansy/google-chat-electron/releases).
-* Extract the zip file and copy the "google-chat-electron" binary into the Application folder.
-* On **Apple Silicon** macs run this command in a terminal window: 
+This project continues the original
+[google-chat-electron](https://github.com/ankurk91/google-chat-electron), which is no longer maintained.
 
-```bash
-sudo xattr -rd com.apple.quarantine /Applications/google-chat-electron.app 
-```
-* Launch the Application and log into Google Chat
+**[Download the latest version](https://github.com/jpansy/google-chat-electron/releases/latest)**
 
-___
+## Which file do I need?
 
-# Desktop app for Google Chat (old)
+| System                      | File ending         |
+|:----------------------------|:--------------------|
+| Mac with Apple Silicon (M1 or newer) | `darwin-arm64.zip` |
+| Mac with Intel processor    | `darwin-x64.zip`    |
+| Windows (64-bit)            | `.exe`              |
+| Debian or Ubuntu (64-bit)   | `_amd64.deb`        |
 
-An unofficial desktop app for [Google Chat](http://chat.google.com) built with [Electron](https://www.electronjs.org)
+The Mac version needs macOS 13 or newer.
+Only the Mac version is actively maintained. The Windows and Linux versions are built automatically but not tested.
 
-:mega: Since version 2.17, we have removed support for snap package on Linux
+## Install
 
-### Motivation
+### Mac
 
-* Google has [shutdown](https://support.google.com/chat/answer/10194711) the official Google Chat Desktop App in March
-  2021
-* Google is forcing users to use PWA which has less features
-* You don't want to install Chrome; just to use a PWA. :wink:
+1. Download and unzip the file for your Mac.
+2. Move `google-chat-electron.app` to the **Applications** folder.
+3. The app is not signed by Apple, so macOS may block it. To allow it, run this in Terminal:
 
-### Installation (Debian based Linux)
+   ```bash
+   sudo xattr -rd com.apple.quarantine /Applications/google-chat-electron.app
+   ```
 
-* You can download the latest debian installer from
-  [releases](https://github.com/ankurk91/google-chat-electron/releases/latest) section
-* Install the debian package with this command: (correct the file path yourself)
+4. Open the app and sign in with your Google account.
 
-```bash
-sudo apt install ~/path/to/google-chat-electron-xxx-amd64.deb
-```
+### Windows
 
-### Uninstall (Debian based Linux)
+Download the `.exe` file and run it.
 
-* Logout and Quit from app
-* Remove the app with this command
+### Debian and Ubuntu
 
-```bash
-sudo apt-get remove --purge google-chat-electron
-```
-
-* The uninstallation script should remove all relevant files and folders.
-
-### Installation (Mac)
-
-* Homebrew users can run
+Download the `.deb` file and install it. Replace the path with your own:
 
 ```bash
-brew install --cask --no-quarantine google-chat-electron
+sudo apt install ./Downloads/google-chat-electron_VERSION_amd64.deb
 ```
 
-or
+## Features
 
-* Download the zip (darwin) file from [releases](https://github.com/ankurk91/google-chat-electron/releases/latest)
-* Extract the zip file
-* Move the app to your `~/Applications` folder
-* Fix the permission issue with this command
+- Tray icon and dock badge that show when you have unread messages
+- Desktop notifications
+- Keeps running in the background when you close the window
+- Can start when you log in
+- Opens external links in your default browser
+- Remembers the window size and position
+
+## Updates
+
+The app looks for new versions at startup and once a day. When there is one, it offers to open the download page.
+It does not install updates by itself.
+
+- Check now: **Help → Check For Updates**
+- Turn automatic checks on or off: **Preferences → Auto check for Updates**
+
+## Uninstall
+
+Sign out and quit the app first (**File → Sign Out**, then **File → Quit**).
+
+- **Mac:** Move the app to the Trash.
+- **Windows:** Uninstall it in the Windows settings.
+- **Debian and Ubuntu:** Run this command. It also deletes the app's settings:
+
+  ```bash
+  sudo apt remove --purge google-chat-electron
+  ```
+
+## Build it yourself
+
+You need Node.js 24 or newer and pnpm 10.
 
 ```bash
-sudo xattr -rd com.apple.quarantine ~/Applications/google-chat-electron.app
-```
-
-* Above command should fix the Mac-OS Gatekeeper [issue](https://apple.stackexchange.com/questions/262355/)
-
-### Uninstall (Mac)
-
-* Logout and Quit from app
-* Move the app to trash
-
-### Installation Windows
-
-* :warning: This app is **NOT** available
-  on [Windows App Store](https://apps.microsoft.com/store/detail/gchat-for-desktop/9MZXBPL66066)
-* You can install this app by [downloading](https://github.com/ankurk91/google-chat-electron/releases/latest) the
-  installer
-* If you prefer [chocolatey](https://chocolatey.org/) on Windows, you can run:
-
-```powershell
-choco install unofficial-google-chat-electron
-```
-
-* If you prefer [winget-cli](https://github.com/microsoft/winget-cli) on Windows 10+, you can run:
-
-```bash
-winget install --id=ankurk91.GoogleChatElectron  -e
-```
-
-### Installation (Fedora/RHEL/CentOS)
-
-We don't provide installers for Fedora/RHEL/CentOS, but you can build a local RPM package by your own.
-
-```bash
-sudo dnf install rpm-build npm
-curl -fsSL https://get.pnpm.io/install.sh | sh -
-git clone https://github.com/ankurk91/google-chat-electron.git
+git clone https://github.com/jpansy/google-chat-electron.git
 cd google-chat-electron
-
 pnpm install
-npm run pack:linux
-npx electron-installer-redhat@^3 --src dist/google-chat-electron-linux-x64 --dest dist/installers/ --arch x86_64
+npm start
 ```
 
-This will create an RPM package in `./dist/installers` folder (you can specify any location you wish).
-You can install it with `dnf` or `rpm-ostree` depending on your distro.
+To package the app, run one of these. The result is in the `dist` folder.
 
-### Supported Platforms
+| System              | Command                |
+|:--------------------|:-----------------------|
+| Mac (Apple Silicon) | `npm run pack:mac-arm` |
+| Mac (Intel)         | `npm run pack:mac`     |
+| Windows             | `npm run pack:windows` |
+| Linux               | `npm run pack:linux`   |
 
-The app should work on all x64 and Apple arm64 platforms, but due to lack of time; we test on most popular only.
+## Credits
 
-| OS/Platform         |    Version    |
-|:--------------------|:-------------:|
-| Ubuntu GNOME        |    20, 22     |
-| Linux Mint Cinnamon |      21       |
-| MacOS               | 10.15, 11, 12 |
-| Windows             |   7, 10, 11   |
-
-### Major features
-
-* System tray
-    - Unread message indicator
-    - Offline indicator (no internet or not logged-in)
-    - Close the app to tray when you close the app window
-* Desktop notifications
-    - Clicking on notification bring the app to focus and open the specific person chat/room
-* Unread message counter in dock
-* Auto start the app when you log in to your machine (configurable)
-* Auto check for updates on startup and notify user if any (configurable)
-* Auto check for internet on startup and keep retrying to connect every 60 seconds if offline
-* Open external links in your OS default web browser
-* Preserve window position and size
-* Prevent multiple chat app instances from running
-* CTRL+F shortcut to search
-
-### Acknowledgements
-
-* [@robyf](https://github.com/robyf/google-chat-linux) for the initial work
-* [@squalou](https://github.com/squalou/google-chat-linux) for enhancements
-* All past [contributors](https://github.com/ankurk91/google-chat-electron/graphs/contributors)
+Thanks to [@ankurk91](https://github.com/ankurk91/google-chat-electron),
+[@robyf](https://github.com/robyf/google-chat-linux),
+[@squalou](https://github.com/squalou/google-chat-linux),
+alescdb and all other contributors.
 
 ## Disclaimer
 
-This desktop app is just a wrapper which starts a chromium instance locally and runs the actual web-app in it. All
-rights to the [Google Chat](https://chat.google.com/) product is reserved by
-[Google Inc.](https://en.wikipedia.org/wiki/Google)
-This desktop client has no way to access none of your data.
+This app is not made or endorsed by Google. It shows the normal Google Chat website in its own window.
+All rights to Google Chat belong to Google.
 
 ## License
 
-[GNU GPLv3](LICENSE.txt) License
+[GNU GPLv3](LICENSE.txt)
