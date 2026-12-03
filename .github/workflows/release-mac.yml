@@ -36,10 +36,10 @@ jobs:
           npm run pack:mac
           npm run pack:mac-arm
 
-      - name: Create zip package
+      - name: Create dmg packages
         run: |
-          npm run build:mac-zip
-          npm run build:mac-arm-zip
+          npm run build:mac-dmg
+          npm run build:mac-arm-dmg
 
       - name: Upload binaries to GitHub release
         uses: svenstaro/upload-release-action@v2

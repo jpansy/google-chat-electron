@@ -11,8 +11,8 @@ This project continues the original
 
 | System                      | File ending         |
 |:----------------------------|:--------------------|
-| Mac with Apple Silicon (M1 or newer) | `darwin-arm64.zip` |
-| Mac with Intel processor    | `darwin-x64.zip`    |
+| Mac with Apple Silicon (M1 or newer) | `darwin-arm64.dmg` |
+| Mac with Intel processor    | `darwin-x64.dmg`    |
 | Windows (64-bit)            | `.exe`              |
 | Debian or Ubuntu (64-bit)   | `_amd64.deb`        |
 
@@ -23,15 +23,13 @@ Only the Mac version is actively maintained. The Windows and Linux versions are 
 
 ### Mac
 
-1. Download and unzip the file for your Mac.
-2. Move `google-chat-electron.app` to the **Applications** folder.
-3. The app is not signed by Apple, so macOS may block it. To allow it, run this in Terminal:
+1. Download and open the `.dmg` file for your Mac.
+2. Drag `google-chat-electron` onto the **Applications** folder.
+3. Open the app. macOS blocks it the first time, because it is not notarized by Apple. Close the message.
+4. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Confirm with your password.
+5. Sign in with your Google account.
 
-   ```bash
-   sudo xattr -rd com.apple.quarantine /Applications/google-chat-electron.app
-   ```
-
-4. Open the app and sign in with your Google account.
+You only need steps 3 and 4 after installing or updating the app.
 
 ### Windows
 
