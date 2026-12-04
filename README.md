@@ -51,6 +51,22 @@ sudo apt install ./Downloads/google-chat-electron_VERSION_amd64.deb
 - Can start when you log in
 - Opens external links in your default browser
 - Remembers the window size and position
+- Mac: turns selected text into a Things to-do, with a link back to the message (see below)
+
+## Things integration (Mac)
+
+If you use [Things](https://culturedcode.com/things/), you can turn a chat message into a to-do:
+
+1. Select text in a message.
+2. Press **⌘⇧T**, choose **Edit → Add Selection to Things**, or right-click and choose **Add Selection to Things**.
+3. The Things Quick Entry window opens, already filled in:
+   - **Title**: `Chat: Space name / Sender - Text` in spaces, `Chat: Sender - Text` in direct messages.
+     Titles longer than 70 characters are cut and end in `...`.
+   - **Notes**: the full selected text, followed by a link back to the message
+
+Things' own *Quick Entry with Autofill* shortcut only works in a few apps (Mail, Safari, Finder), so the app opens
+Quick Entry through the [Things URL scheme](https://culturedcode.com/things/support/articles/2803573/) instead.
+Things must be installed. If the link to the exact message can't be found, the to-do links to the open conversation instead.
 
 ## Updates
 

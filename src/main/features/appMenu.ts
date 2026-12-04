@@ -8,6 +8,7 @@ import aboutPanel from './aboutPanel';
 import store from './../config';
 import {toggleExternalLinksGuard} from "./externalLinks";
 import environment from "../../environment";
+import {addSelectionToThings, isThingsSupported} from "./thingsQuickEntry";
 
 // New replacement function
 const getDebugInfo = () => {
@@ -80,7 +81,28 @@ export default (window: BrowserWindow) => {
       ]
     },
     {
-      role: 'editMenu'
+      label: 'Edit',
+      submenu: [
+        {role: 'undo'},
+        {role: 'redo'},
+        {type: 'separator'},
+        {role: 'cut'},
+        {role: 'copy'},
+        {role: 'paste'},
+        {role: 'pasteAndMatchStyle'},
+        {role: 'delete'},
+        {role: 'selectAll'},
+        {type: 'separator'},
+        // Acts on the selected text; also in the context menu.
+        {
+          label: 'Add Selection to Things',
+          accelerator: 'Command+Shift+T',
+          visible: isThingsSupported,
+          click: () => {
+            addSelectionToThings(window)
+          }
+        },
+      ]
     },
     {
       label: 'View',
