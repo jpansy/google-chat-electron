@@ -1,16 +1,17 @@
 import {ipcRenderer} from 'electron';
-import urls from "../urls";
 
-// Listen to global event from offline.html
+// The offline page has no access to Electron APIs. Context isolation is off,
+// so it shares `window` with this script and both talk through DOM events.
+
+// Retry requested by the offline page
 window.addEventListener('app:checkIfOnline', () => {
   ipcRenderer.send('checkIfOnline')
 });
 
-// Listen to event from main process
+// The main process answers only when there is no connection;
+// otherwise it loads Google Chat right away.
 ipcRenderer.on('onlineStatus', (event, online: boolean) => {
-  if (online) {
-    window.location.replace(urls.appUrl)
-  } else {
-    window.location.reload();
+  if (!online) {
+    window.dispatchEvent(new Event('app:stillOffline'));
   }
 });
