@@ -14,7 +14,7 @@ import badgeIcons from './features/badgeIcon';
 import closeToTray from './features/closeToTray';
 import setAppMenu from './features/appMenu';
 import overrideUserAgent from './features/userAgent';
-import setupOfflineHandlers, {checkForInternet} from './features/inOnline';
+import setupOfflineHandlers from './features/inOnline';
 import handleNotification from './features/handleNotification';
 
 // Keep a global reference of the window object, if you don't, the window will
@@ -31,7 +31,6 @@ if (enforceSingleInstance()) {
       overrideUserAgent();
       mainWindow = windowWrapper(environment.appUrl);
       setupOfflineHandlers(mainWindow);
-      checkForInternet(mainWindow);
 
       trayIcon = setupTrayIcon(mainWindow);
       setAppMenu(mainWindow);

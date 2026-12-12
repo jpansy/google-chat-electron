@@ -9,6 +9,7 @@ import store from './../config';
 import {toggleExternalLinksGuard} from "./externalLinks";
 import environment from "../../environment";
 import {addSelectionToThings, isThingsSupported} from "./thingsQuickEntry";
+import {loadWithoutRejection} from "./inOnline";
 
 // New replacement function
 const getDebugInfo = () => {
@@ -65,7 +66,7 @@ export default (window: BrowserWindow) => {
         {
           label: 'Sign Out',
           click: () => {
-            window.loadURL(environment.logoutUrl)
+            loadWithoutRejection(window, environment.logoutUrl)
           }
         },
         {
@@ -171,7 +172,7 @@ export default (window: BrowserWindow) => {
           label: 'Navigate to Home',
           accelerator: 'Alt+Home',
           click: () => {
-            window.loadURL(environment.appUrl)
+            loadWithoutRejection(window, environment.appUrl)
           }
         }
       ]
