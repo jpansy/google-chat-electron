@@ -16,6 +16,7 @@ import setAppMenu from './features/appMenu';
 import overrideUserAgent from './features/userAgent';
 import setupOfflineHandlers from './features/inOnline';
 import handleNotification from './features/handleNotification';
+import detectSessionExpiry from './features/sessionExpiry';
 
 // Keep a global reference of the window object, if you don't, the window will
 // be closed automatically when the JavaScript object is garbage collected.
@@ -43,6 +44,7 @@ if (enforceSingleInstance()) {
       closeToTray(mainWindow);
       externalLinks(mainWindow);
       handleNotification(mainWindow);
+      detectSessionExpiry(mainWindow);
     })
 }
 

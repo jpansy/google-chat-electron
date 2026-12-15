@@ -19,7 +19,7 @@ const scriptPath = path.join(app.getPath('appData'), 'google-chat-electron', 'on
 //   Chat 2026 (gstatic dynamite/images/favicons_*/...):
 //     chat_2026_logo_favicon_no_dot_*  -> normal (no unread)
 //     chat_2026_logo_favicon_dot_*     -> badge  (unread)
-const decideIcon = (href: string): IconTypes => {
+export const decideIcon = (href: string): IconTypes => {
   if (href.match(/chat_2026_logo_favicon_dot/) ||
       href.match(/favicon_chat_new_notif/)) {
     return 'badge';
