@@ -1,8 +1,21 @@
 name: pr-mac
 
+# Runs on the maintainer's own Mac (self-hosted runner), and this repository is public.
+# A fork can change this file in its pull request, so the condition below is no protection.
+# Keep "Require approval for all external contributors" on in Settings > Actions > General,
+# and check a fork's changes in .github/ before approving its workflows.
+
 on:
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+# There is only one machine: a newer commit replaces the running build of the same branch
+concurrency:
+  group: pr-mac-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -10,13 +23,18 @@ env:
 jobs:
   pr-mac:
     name: pr-mac
-    runs-on: macos-latest
+    # Skip pull requests from forks
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 10
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
+      # Installs into the runner's own folder, not into the Mac's Node.js
       - name: Setup node.js
         uses: actions/setup-node@v4
         with:
@@ -31,14 +49,11 @@ jobs:
       - name: Packing for mac
         run: |
           rm -rf ./.github
-          npm run pack:mac
           npm run pack:mac-arm
 
-      - name: Create dmg packages
-        run: |
-          npm run build:mac-dmg
-          npm run build:mac-arm-dmg
-          
+      - name: Create dmg package
+        run: npm run build:mac-arm-dmg
+
       - name: Upload binaries
         uses: actions/upload-artifact@v4
         with:
