@@ -11,7 +11,7 @@ const MARKETING_HOST = 'workspace.google.com';
 // Prevents a loop for accounts that end up on the marketing site even after sign-in.
 let signInOpened = false;
 
-const isGoogleChat = (url: string) => {
+export const isGoogleChat = (url: string) => {
   const {hostname, pathname} = new URL(url);
 
   return hostname === 'chat.google.com' ||

@@ -1,13 +1,20 @@
-import {BrowserWindow, ipcMain, net, Notification, Session} from 'electron';
+import {app, BrowserWindow, ipcMain, net, Notification, Session} from 'electron';
 import log from 'electron-log';
 import environment from '../../environment';
 import {decideIcon} from './badgeIcon';
+import {isGoogleChat} from './signIn';
 
 // How long Google Chat has to be disconnected before the first check, and the time between checks
 const FIRST_CHECK_DELAY = 1000 * 30;
 const REPEAT_INTERVAL = 1000 * 60;
 
+// Time between checks while the user is not looking at Google Chat
+const BACKGROUND_INTERVAL = 1000 * 60 * 5;
+
 const CHECK_TIMEOUT = 1000 * 15;
+
+// How long the sign-in page has to stay open before it counts: Google may only pass through it
+const SIGN_IN_PAGE_DELAY = 1000 * 5;
 
 // Where Google sends users who are not signed in: the sign-in page or its marketing site
 const SIGNED_OUT_HOSTS = ['accounts.google.com', 'workspace.google.com'];
@@ -24,10 +31,7 @@ const decideState = (url: URL, statusCode: number): SessionState => {
   }
 
   // Signed-in users end up on either host
-  const isGoogleChat = url.hostname === 'chat.google.com' ||
-    (url.hostname === 'mail.google.com' && /^\/chat(\/|$)/.test(url.pathname));
-
-  return isGoogleChat ? 'signed in' : 'unclear';
+  return isGoogleChat(url.href) ? 'signed in' : 'unclear';
 };
 
 /**
@@ -96,8 +100,12 @@ const showSignedOutNotification = (window: BrowserWindow) => {
 };
 
 /**
- * When Google ends the session while Google Chat is open, the page stays visible
- * but no longer works. Notice that, reload to the sign-in page and tell the user.
+ * When Google ends the session while Google Chat is open, one of these things happens:
+ * - The page loses its connection but stays open. Check, reload to the sign-in page
+ *   and tell the user.
+ * - Google Chat goes to the sign-in page by itself. Tell the user if they are not looking.
+ * - Nothing, as long as the window is in the background. Check regularly and continue
+ *   as in the first case.
  */
 export default (window: BrowserWindow) => {
   let timer: NodeJS.Timeout | undefined;
@@ -106,11 +114,42 @@ export default (window: BrowserWindow) => {
   let isDisconnected = false;
   // Only one automatic reload until Google Chat has been connected again
   let hasReloaded = false;
+  // Only one notification until Google Chat has been connected again
+  let hasNotified = false;
+  // Whether the last page from the web was Google Chat
+  let wasGoogleChat = false;
+  let signInPageTimer: NodeJS.Timeout | undefined;
+
+  const notifyOnce = () => {
+    if (!hasNotified) {
+      hasNotified = true;
+      showSignedOutNotification(window);
+      // For users who have turned off notifications. Cleared by the next normal icon (badgeIcon.ts)
+      app.setBadgeCount();
+    }
+  };
+
+  const isUserLooking = () => window.isVisible() && !window.isMinimized() && window.isFocused();
+
+  // False on the offline page, which does not change wasGoogleChat
+  const isGoogleChatOpen = () => wasGoogleChat && isGoogleChat(window.webContents.getURL());
 
   const endPhase = () => {
     clearTimeout(timer);
     isDisconnected = false;
     phase++;
+  };
+
+  const reloadOnce = () => {
+    if (hasReloaded) {
+      return;
+    }
+
+    hasReloaded = true;
+    endPhase();
+    log.info('[session] expired, reloading the page');
+    window.webContents.reload();
+    notifyOnce();
   };
 
   const runCheck = async () => {
@@ -119,16 +158,36 @@ export default (window: BrowserWindow) => {
 
     const state = await checkSession(window.webContents.session);
 
-    if (state !== 'signed out' || currentPhase !== phase || hasReloaded) {
+    if (state === 'signed out' && currentPhase === phase) {
+      reloadOnce();
+    }
+  };
+
+  const runBackgroundCheck = async () => {
+    // While disconnected, runCheck() already checks more often
+    if (isUserLooking() || !isGoogleChatOpen() || isDisconnected) {
       return;
     }
 
-    hasReloaded = true;
-    endPhase();
-    log.info('[session] expired, reloading the page');
-    window.webContents.reload();
-    showSignedOutNotification(window);
+    const state = await checkSession(window.webContents.session);
+
+    // The user may have come back or signed in again in the meantime
+    if (state === 'signed out' && !isUserLooking() && isGoogleChatOpen()) {
+      reloadOnce();
+    }
   };
+
+  const onSignInPage = () => {
+    // Users who are looking see the sign-in page, or opened it themselves, for example with Sign Out
+    if (isUserLooking()) {
+      return;
+    }
+
+    log.info('[session] Google Chat went to the sign-in page');
+    notifyOnce();
+  };
+
+  setInterval(runBackgroundCheck, BACKGROUND_INTERVAL);
 
   ipcMain.on('faviconChanged', (event, href) => {
     // Windows opened from the main window run the same preload script
@@ -148,9 +207,30 @@ export default (window: BrowserWindow) => {
 
     if (decideIcon(String(href)) !== 'offline') {
       hasReloaded = false;
+      hasNotified = false;
     }
   });
 
   // The new page reports its own icon. The offline page has none, so no check runs there.
   window.webContents.on('did-navigate', endPhase);
+
+  window.webContents.on('did-navigate', (_event, url, httpResponseCode) => {
+    const isFromWeb = httpResponseCode > 0;
+
+    if (isFromWeb && SIGNED_OUT_HOSTS.includes(new URL(url).hostname)) {
+      // Further pages of the sign-in neither start nor restart the timer
+      if (wasGoogleChat) {
+        signInPageTimer = setTimeout(onSignInPage, SIGN_IN_PAGE_DELAY);
+      }
+      wasGoogleChat = false;
+      return;
+    }
+
+    clearTimeout(signInPageTimer);
+
+    // The offline page comes in between and does not change where the user was
+    if (isFromWeb) {
+      wasGoogleChat = isGoogleChat(url);
+    }
+  });
 };
