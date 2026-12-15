@@ -1,7 +1,7 @@
 import path from 'path';
 import {app, BrowserWindow, nativeImage} from 'electron';
 import store from './config';
-import {loadWithoutRejection} from './features/inOnline';
+import {startAttempt} from './features/signIn';
 
 export default (url: string): BrowserWindow => {
   const window = new BrowserWindow({
@@ -30,7 +30,7 @@ export default (url: string): BrowserWindow => {
     window.webContents.session.setSpellCheckerEnabled( !store.get('app.disableSpellChecker') );
   });
 
-  loadWithoutRejection(window, url);
+  startAttempt(window, url);
 
   return window;
 };

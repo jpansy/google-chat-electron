@@ -3,6 +3,8 @@ import path from 'path';
 import {pathToFileURL} from 'url';
 import log from 'electron-log';
 import environment from '../../environment';
+import {loadWithoutRejection} from '../loadUrl';
+import {startAttempt} from './signIn';
 
 // Chromium net errors that mean the page could not be reached (see net_error_list.h).
 // ERR_ABORTED (-3) is left out on purpose: redirects and cancelled navigations cause it.
@@ -25,14 +27,6 @@ const NETWORK_ERRORS = new Map<number, string>([
 let isOffline = false;
 
 const isLocalPage = (url: string) => url.startsWith('file:');
-
-// loadURL() rejects when the load fails. That failure is handled by the
-// did-fail-load listener below, so it must not become an unhandled rejection.
-export const loadWithoutRejection = (window: BrowserWindow, url: string) => {
-  window.loadURL(url).catch((error) => {
-    log.debug('[offline] load failed', url, error?.code ?? error);
-  });
-};
 
 const showOfflinePage = (window: BrowserWindow) => {
   const offlinePageUrl = pathToFileURL(path.join(app.getAppPath(), 'src/offline/index.html')).href;
@@ -71,7 +65,7 @@ export default (window: BrowserWindow) => {
       return;
     }
 
-    loadWithoutRejection(window, environment.appUrl);
+    startAttempt(window, environment.appUrl);
   });
 };
 
