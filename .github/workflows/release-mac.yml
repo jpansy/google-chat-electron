@@ -1,10 +1,18 @@
 name: release-mac
 
+# Runs on the maintainer's own Mac (self-hosted runner), and this repository is public.
+# Keep the triggers below limited to people with write access: never add pull_request here.
+# A manual start on a branch builds the DMGs as a test, but publishes nothing.
+
 on:
   push:
     tags:
       - '*'
   workflow_dispatch:
+
+# Needed to upload to the release. All other permissions are off.
+permissions:
+  contents: write
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -12,13 +20,16 @@ env:
 jobs:
   release-mac:
     name: release-mac
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 10
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
+      # Installs into the runner's own folder, not into the Mac's Node.js
       - name: Setup node.js
         uses: actions/setup-node@v4
         with:
@@ -42,7 +53,9 @@ jobs:
           npm run build:mac-arm-dmg
 
       - name: Upload binaries to GitHub release
-        uses: svenstaro/upload-release-action@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        # Pinned to a commit, because it runs on the own Mac with write access
+        uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # 2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           file: './dist/installers/*.*'
